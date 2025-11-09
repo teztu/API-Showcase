@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+{% block body %}
+<h1>Assignment 4: Company Buying Status</h1>
+
+<p>Total companies: {{ total }}</p>
+
+<h3>Status Summary</h3>
+<ul>
+  {% for status, count in status_counts.items() %}
+  <li><strong>{{ status }}:</strong> {{ count }} companies</li>
+  {% endfor %}
+</ul>
+
+<h3>Status Distribution</h3>
+<div style="width: 600px; margin: 20px auto;">
+  <canvas id="myChart"></canvas>
+</div>
+
+<h3>All Companies</h3>
+<table class="table table-striped">
+  <thead><tr><th>Company Name</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for company in companies %}
+    <tr><td>{{ company.name }}</td><td>{{ company.status }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<script>
+  var statusData = {{ status_counts | tojson }};
+  var labels = Object.keys(statusData);
+  var data   = Object.values(statusData);
+
+  Chart.register(ChartDataLabels);
+
+  new Chart(document.getElementById('myChart'), {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: [
+          '#007bff', // primary
+          '#28a745', // success
+          '#ffc107', // warning
+          '#6c757d', // secondary
+          '#17a2b8'  // info
+        ],
+        borderColor: '#fff',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: {
+          color: '#fff',
+          font: { size: 16, weight: 'bold' },
+          formatter: (v, ctx) => `${ctx.chart.data.labels[ctx.dataIndex]}\n${v}`
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

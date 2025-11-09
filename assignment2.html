@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+{% block body %}
+  <h1>Won deals per month (last 12 months)</h1>
+  <p>Statistic for last year — <strong>{{ total }}</strong> won deals</p>
+
+  <div style="max-width: 960px;">
+    <canvas id="wonChart"></canvas>
+  </div>
+
+  <hr>
+
+  <table class="table table-striped" style="max-width: 640px;">
+    <thead><tr><th>Måned</th><th>Antall</th></tr></thead>
+    <tbody>
+      {% for month, count in deals_month.items() %}
+      <tr><td>{{ month }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const labels = {{ chart_labels|tojson }};
+    const data   = {{ chart_data|tojson }};
+
+    // 12 distinkte farger (en per måned). Hvis labels < 12, slices automatisk.
+    const monthColors = [
+      '#2563eb', // Jan
+      '#10b981', // Feb
+      '#f59e0b', // Mar
+      '#ef4444', // Apr
+      '#8b5cf6', // May
+      '#06b6d4', // Jun
+      '#22c55e', // Jul
+      '#f97316', // Aug
+      '#0ea5e9', // Sep
+      '#a855f7', // Oct
+      '#84cc16', // Nov
+      '#e11d48'  // Dec
+    ].slice(0, labels.length);
+
+    const ctx = document.getElementById('wonChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Won deals (last 12 months)',
+          data,
+          backgroundColor: monthColors,
+          borderColor: monthColors.map(c => '#111827'), // diskret kant
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        aspectRatio: 2.2,
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: 'Won deals per month', padding: 10 }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  </script>
+{% endblock %}

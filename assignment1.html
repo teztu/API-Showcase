@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-center" style="min-height: 60vh;">
+  <div class="text-center">
+    <h1 class="h4 mb-3">The average deal value for won deals (last 12 months)</h1>
+    <div class="display-3 fw-bold text-primary">
+      {{ "{:,.0f}".format(average or 0).replace(",", " ") }} kr
+    </div>
+  </div>
+</div>
+{% endblock %}
